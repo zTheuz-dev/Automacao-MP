@@ -1,0 +1,19 @@
+# Tema preto e laranja
+[theme]
+base = "dark"
+primaryColor = "#FF7A00"
+linkColor = "#FF9A3D"
+backgroundColor = "#0A0A0A"
+secondaryBackgroundColor = "#1A1A1A"
+textColor = "#F2F2F2"
+borderColor = "#2A2A2A"
+showWidgetBorder = true
+baseRadius = "medium"
+
+[theme.sidebar]
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#161616"
+textColor = "#F2F2F2"
+borderColor = "#FF7A00"
+primaryColor = "#FF7A00"
+linkColor = "#FF9A3D"

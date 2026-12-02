@@ -1,0 +1,11 @@
+# Dados locais e pessoais (nunca vão para o GitHub)
+.env
+dados/
+# Anotações internas com nomes de pessoas
+automacoes/atribuicao_cardapios/xpaths.txt
+
+# Gerados
+__pycache__/
+*.pyc
+chromedriver.log
+*.tmp
