@@ -13,7 +13,11 @@ if (Test-Path $trava) {
     if ($pidRobo -and (Get-Process -Id $pidRobo -ErrorAction SilentlyContinue)) { $roboRodando = $true }
 }
 if (-not $roboRodando) {
-    Start-Process python -ArgumentList 'robo.py' -WindowStyle Hidden
+    New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'dados') | Out-Null
+    # Saída do robô vai para arquivo: se ele cair logo ao iniciar, o motivo fica registrado.
+    Start-Process python -ArgumentList 'robo.py' -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $PSScriptRoot 'dados\robo_saida.log') `
+        -RedirectStandardError (Join-Path $PSScriptRoot 'dados\robo_erros.log')
 }
 
 # Painel

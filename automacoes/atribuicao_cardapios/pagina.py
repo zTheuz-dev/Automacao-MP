@@ -52,7 +52,7 @@ def situacao():
     st.divider()
     if not rodando:
         st.error("O robô não está rodando, então nada será atribuído. "
-                 "Ele inicia sozinho às 10:00 (ou rode iniciar_automacao.ps1).",
+                 "Clique em **Iniciar robô** no menu lateral.",
                  title="Robô parado")
         return
     if not arm.ler_controle()["atribuicao"]["ativa"]:

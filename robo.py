@@ -32,15 +32,18 @@ FECHAR_CHROME_OCIOSO = 120  # desligado há 2 min e sem tarefas: fecha o Chrome
 # ---------------------------------------------------------
 
 def _pid_vivo(pid):
+    """O PID é mesmo de um robô? (Confere a linha de comando: depois de reiniciar o
+    Windows, o mesmo número pode ser de outro programa, até do próprio painel.)"""
     if not pid:
         return False
     import subprocess
     saida = subprocess.run(
-        ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+        ["powershell", "-NoProfile", "-Command",
+         f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"],
         capture_output=True, text=True,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     ).stdout
-    return str(pid) in saida and "python" in saida.lower()
+    return "robo.py" in saida
 
 
 def pegar_trava():
@@ -233,10 +236,32 @@ def main():
         robo.rodar()
     except KeyboardInterrupt:
         pass
+    except Exception as erro:
+        # Robô escondido não tem tela: deixa o motivo no log para o painel mostrar.
+        arm.registrar_log(f"Robô parou por erro: {erro}", "erro")
+        with open(arm.PASTA / "robo_erro.log", "a", encoding="utf-8") as arquivo:
+            arquivo.write(traceback.format_exc() + "\n")
+        raise
     finally:
         robo.navegador.encerrar(registrar=False)
         arm.registrar_log("Robô encerrado.")
         soltar_trava()
+
+
+def iniciar_em_segundo_plano():
+    """Sobe o robô escondido e solto do processo que chamou (usado pelo painel)."""
+    import subprocess
+    pasta = os.path.dirname(os.path.abspath(__file__))
+    arm.garantir_pastas()
+    saida = open(arm.PASTA / "robo_saida.log", "a", encoding="utf-8")
+    subprocess.Popen(
+        [sys.executable, os.path.join(pasta, "robo.py")],
+        cwd=pasta, stdout=saida, stderr=saida, stdin=subprocess.DEVNULL,
+        creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                       | getattr(subprocess, "DETACHED_PROCESS", 0)
+                       | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)),
+        close_fds=True,
+    )
 
 
 if __name__ == "__main__":

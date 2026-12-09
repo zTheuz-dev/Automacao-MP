@@ -42,6 +42,13 @@ pagina = st.navigation(
 # ---------------------------------------------------------
 
 
+def _iniciar_robo():
+    from robo import iniciar_em_segundo_plano
+
+    iniciar_em_segundo_plano()
+    st.session_state.robo_pedido = True
+
+
 def _ao_trocar_invisivel():
     arm.alterar_controle("chrome_invisivel", bool(st.session_state.chrome_invisivel))
 
@@ -76,8 +83,13 @@ with st.sidebar:
 
         if not rodando:
             st.badge("Robô parado", icon=":material/error:", color="red")
-            st.caption("Nada vai rodar até o robô iniciar (iniciar_automacao.ps1).")
+            st.button("Iniciar robô", icon=":material/play_arrow:", type="primary",
+                      width="stretch", on_click=_iniciar_robo,
+                      help="Sobe o robô escondido. Ele inicia com a atribuição desligada.")
+            if st.session_state.get("robo_pedido"):
+                st.caption("Iniciando... leva alguns segundos.")
             return
+        st.session_state.pop("robo_pedido", None)
 
         st.badge(f'Robô rodando · Chrome {robo.get("chrome", "fechado")}',
                  icon=":material/smart_toy:", color="orange")
